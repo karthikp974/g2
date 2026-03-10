@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>F&O Trading</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #0a0a0a;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    max-width: 420px;
+    margin: 0 auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; background: #0a0a0a;
+  }
+  .logo-area { display: flex; align-items: center; gap: 8px; }
+  .logo-circle {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: conic-gradient(from 180deg, #4f8ef7, #38d39f, #f7c948, #e85d75, #4f8ef7);
+    flex-shrink: 0;
+  }
+  .logo-text { font-size: 18px; font-weight: 700; color: #fff; }
+  .topbar-icons { display: flex; align-items: center; gap: 18px; }
+  .topbar-icons svg { width: 22px; height: 22px; color: #ccc; cursor: pointer; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #e85d28; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff; cursor: pointer;
+  }
+
+  .index-row { display: flex; gap: 10px; padding: 4px 16px 12px; }
+  .index-card { flex: 1; background: #161616; border-radius: 10px; padding: 10px 12px; }
+  .index-name { font-size: 11px; color: #aaa; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .expiry-badge { background: #2a2a2a; color: #aaa; font-size: 9px; padding: 1px 6px; border-radius: 4px; }
+  .index-price { font-size: 15px; font-weight: 600; color: #fff; }
+  .index-change { font-size: 12px; color: #4ade80; margin-top: 2px; }
+
+  .tabs { display: flex; border-bottom: 1px solid #222; padding: 0 16px; }
+  .tab {
+    flex: 1; text-align: center; padding: 12px 0;
+    font-size: 14px; color: #888; cursor: pointer;
+    position: relative; user-select: none;
+  }
+  .tab.active { color: #fff; font-weight: 600; }
+  .tab.active::after {
+    content: ''; position: absolute; bottom: 0; left: 15%; right: 15%;
+    height: 2px; background: #4f8ef7; border-radius: 2px;
+  }
+
+  .content { padding: 14px 16px; }
+
+  .returns-card { background: #161616; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .returns-label { font-size: 12px; color: #888; margin-bottom: 6px; }
+  .returns-row { display: flex; align-items: center; justify-content: space-between; }
+  .returns-value {
+    font-size: 22px; font-weight: 700; color: #4ade80;
+    cursor: pointer; user-select: none;
+  }
+  .safe-exit {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: #aaa; cursor: pointer;
+    border-bottom: 1px dashed #555; padding-bottom: 1px;
+  }
+  .safe-exit svg { width: 14px; height: 14px; }
+
+  .filters-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .filter-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #ccc; cursor: pointer;
+    background: #161616; padding: 7px 12px; border-radius: 8px;
+  }
+  .filter-btn svg { width: 15px; height: 15px; }
+  .action-btns { display: flex; gap: 8px; }
+  .sort-btn { background: #161616; border-radius: 8px; padding: 7px 10px; cursor: pointer; display: flex; align-items: center; }
+  .sort-btn svg { width: 18px; height: 18px; color: #ccc; }
+  .exit-btn {
+    background: #161616; border-radius: 8px; padding: 7px 14px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; font-size: 13px; color: #ccc;
+  }
+  .exit-btn svg { width: 15px; height: 15px; }
+
+  .position-section-label {
+    font-size: 12px; color: #888; margin-bottom: 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .position-section-label span:last-child { color: #4f8ef7; font-size: 12px; cursor: pointer; }
+
+  .position-item { background: #161616; border-radius: 12px; padding: 14px; }
+  .position-top { display: flex; align-items: center; justify-content: space-between; }
+  .position-name { font-size: 14px; font-weight: 600; color: #fff; }
+  .position-pnl { font-size: 16px; font-weight: 700; color: #4ade80; }
+  .position-pnl.negative { color: #ef4444; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    z-index: 100; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #1c1c1c; border-radius: 20px 20px 0 0;
+    padding: 24px 20px 40px; width: 100%; max-width: 420px;
+    animation: slideUp 0.28s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: #555; margin-bottom: 20px; }
+  .modal-input-label { font-size: 12px; color: #777; margin-bottom: 6px; }
+  .modal-input {
+    width: 100%; background: #262626; border: 1.5px solid #333;
+    border-radius: 10px; padding: 12px 14px;
+    font-size: 20px; font-weight: 700; color: #4ade80;
+    outline: none; margin-bottom: 18px;
+  }
+  .modal-input:focus { border-color: #4f8ef7; }
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-cancel {
+    flex: 1; padding: 13px; border-radius: 10px;
+    background: #2a2a2a; color: #aaa; font-size: 14px; font-weight: 600;
+    border: none; cursor: pointer;
+  }
+  .btn-save {
+    flex: 1; padding: 13px; border-radius: 10px;
+    background: #4f8ef7; color: #fff; font-size: 14px; font-weight: 600;
+    border: none; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo-area">
+    <div class="logo-circle"></div>
+    <span class="logo-text">F&O</span>
+  </div>
+  <div class="topbar-icons">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <div class="avatar">K</div>
+  </div>
+</div>
+
+<div class="index-row">
+  <div class="index-card">
+    <div class="index-name">NIFTY 50 <span class="expiry-badge">expiry</span></div>
+    <div class="index-price">24,261.60</div>
+    <div class="index-change">+233.55 (0.97%)</div>
+  </div>
+  <div class="index-card">
+    <div class="index-name">SENSEX</div>
+    <div class="index-price">78,205.98</div>
+    <div class="index-change">+639.82 (0.82%)</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab">Explore</div>
+  <div class="tab active">Positions</div>
+  <div class="tab">Orders</div>
+  <div class="tab">All Watchlists</div>
+</div>
+
+<div class="content">
+  <div class="returns-card">
+    <div class="returns-label">Total Returns</div>
+    <div class="returns-row">
+      <div class="returns-value" id="returnsValue">+₹11,88,839.89</div>
+      <div class="safe-exit">
+        Set Safe Exit
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters-row">
+    <div class="filter-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+      Filters
+    </div>
+    <div class="action-btns">
+      <div class="sort-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5"/></svg>
+      </div>
+      <div class="exit-btn">
+        Exit
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="position-section-label">
+    <span>Delivery</span>
+    <span>B ›</span>
+  </div>
+  <div class="position-item">
+    <div class="position-top">
+      <div class="position-name">NIFTY 31 Mar 23350 Put</div>
+      <div class="position-pnl" id="positionPnl">+₹11,88,839.89</div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL (hidden, opens on 7 silent taps) -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-title">Edit Value</div>
+    <div class="modal-sub">Changes the base portfolio value</div>
+    <div class="modal-input-label">Amount (₹)</div>
+    <input class="modal-input" type="number" id="editInput" />
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveValue()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let baseValue = 1188839.89;
+  let tapCount = 0;
+  let tapTimer = null;
+
+  function formatIndian(n) {
+    const sign = n < 0 ? '-' : '+';
+    const abs = Math.abs(n).toFixed(2);
+    const [intPart, dec] = abs.split('.');
+    const last3 = intPart.slice(-3);
+    let rest = intPart.slice(0, -3);
+    if (rest.length > 0) {
+      rest = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+      return sign + '₹' + rest + ',' + last3 + '.' + dec;
+    }
+    return sign + '₹' + last3 + '.' + dec;
+  }
+
+  function isMarketHours() {
+    const now = new Date();
+    const day = now.getDay();
+    if (day === 0 || day === 6) return false;
+    const mins = now.getHours() * 60 + now.getMinutes();
+    return mins >= 9 * 60 + 15 && mins <= 15 * 60 + 30;
+  }
+
+  function updateDisplay(val) {
+    const txt = formatIndian(val);
+    const color = val >= 0 ? '#4ade80' : '#ef4444';
+    const rv = document.getElementById('returnsValue');
+    const pp = document.getElementById('positionPnl');
+    rv.textContent = txt; rv.style.color = color;
+    pp.textContent = txt; pp.style.color = color;
+    pp.className = 'position-pnl' + (val < 0 ? ' negative' : '');
+  }
+
+  function fluctuate() {
+    if (!isMarketHours()) { updateDisplay(baseValue); return; }
+    updateDisplay(baseValue + (Math.random() * 2 - 1) * 50000);
+  }
+
+  updateDisplay(baseValue);
+  setInterval(fluctuate, 3000);
+
+  // Silent 7-tap unlock
+  document.getElementById('returnsValue').addEventListener('click', () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 7) {
+      tapCount = 0;
+      openModal();
+    } else {
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1800);
+    }
+  });
+
+  function openModal() {
+    document.getElementById('editInput').value = baseValue.toFixed(2);
+    document.getElementById('editModal').classList.add('show');
+  }
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('show');
+  }
+  function saveValue() {
+    const num = parseFloat(document.getElementById('editInput').value);
+    if (!isNaN(num) && num > 0) { baseValue = num; updateDisplay(baseValue); }
+    closeModal();
+  }
+  document.getElementById('editModal').addEventListener('click', e => { if (e.target === document.getElementById('editModal')) closeModal(); });
+
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    this.classList.add('active');
+  }));
+</script>
+</body>
+</html>
